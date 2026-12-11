@@ -2,6 +2,12 @@
 
 The project is in early development (0.x). Data formats and UI may still change.
 
+## Unreleased
+
+- **"Move to top" in the task menu on the kanban** (right click or "⋯"): the card becomes the first one in its column,
+  the order of the other cards stays. The column switches to the manual order, as after a drag and drop.
+  The item is disabled for the first card and is not shown on the other pages.
+
 ## 0.14.0 — 2026-11-28
 
 - **Kanban lists editor.** The "Kanban lists" button on the kanban page opens an editor: rename the built-in lists,
