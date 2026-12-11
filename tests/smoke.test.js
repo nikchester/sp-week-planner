@@ -505,6 +505,20 @@ function drag(w, from, to) {
       assert.ok(!JSON.parse(w.__store.cfg).colViews['k:doing']);
       assert.strictEqual(entry('t4').os, 'todo', 'the old position is kept but does not count in another column');
     });
+    const menuBtn = (label) => [...$('ctxMenu').querySelectorAll('button')].find((b) => b.textContent.includes(label));
+    const rightClick = (node) => node.dispatchEvent(new w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 50 }));
+    const lastName = names(col('Сделать')).slice(-1)[0];
+    const rest = names(col('Сделать')).slice(0, -1);
+    rightClick(card('Сделать', lastName));
+    check('the task menu on the kanban has an active "Наверх"', () => { assert.ok(menuBtn('Наверх') && !menuBtn('Наверх').disabled); });
+    menuBtn('Наверх').click();
+    await wait(50);
+    check('"Наверх" puts the card first and keeps the order of the others', () => {
+      assert.deepStrictEqual(names(col('Сделать')), [lastName].concat(rest));
+    });
+    rightClick(card('Сделать', lastName));
+    check('"Наверх" is disabled for the first card', () => { assert.ok(menuBtn('Наверх').disabled); });
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
     col('Сделать').querySelector('.edit-btn').click();
     check('the kanban column editor offers the manual order', () => {
       const sel = $('modal').querySelectorAll('.sortrow')[1].querySelector('select');

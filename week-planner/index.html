@@ -459,7 +459,7 @@
       ctxEstimate: 'Estimate', ctxNoEst: 'No estimate', ctxCustom: 'Custom, h', ctxApply: 'OK',
       ctxTags: 'Toggle tags', ctxProject: 'Move to another project', ctxPriority: 'Priority', ctxNoPrio: 'No priority',
       ctxWeek: 'Week', ctxThisWeek: 'This week', ctxNextWeek: 'Next week', ctxWeekAfter: 'Week after next', ctxEarlier: 'One week earlier', ctxLater: 'One week later',
-      ctxUnplan: 'Remove from week', ctxNotPlanned: 'not planned', ctxCat: 'Category', ctxOpen: 'Open task details',
+      ctxUnplan: 'Remove from week', ctxNotPlanned: 'not planned', ctxCat: 'Category', ctxOpen: 'Open task details', ctxTop: 'Move to top', ctxTopTitle: 'Already first in the column',
       ctxDelete: 'Delete task', ctxDelConfirm: 'Click again to delete', ctxBack: '← Back', ctxDeleted: 'Task deleted',
       cat_unsorted: 'Unsorted', cat_uni: 'University', cat_career: 'Career', cat_personal: 'Personal',
       edCats: 'Categories and default limits', edCatsHint: 'Categories are the same for every week. Default limits apply to every week except weeks where you set own limits on the week page.',
@@ -549,7 +549,7 @@
       ctxEstimate: 'Оценка', ctxNoEst: 'Без оценки', ctxCustom: 'Своё значение, ч', ctxApply: 'OK',
       ctxTags: 'Переключать метки', ctxProject: 'Переместить в другой проект', ctxPriority: 'Приоритет', ctxNoPrio: 'Без приоритета',
       ctxWeek: 'Неделя', ctxThisWeek: 'Эта неделя', ctxNextWeek: 'Следующая неделя', ctxWeekAfter: 'Через неделю', ctxEarlier: 'На неделю раньше', ctxLater: 'На неделю позже',
-      ctxUnplan: 'Убрать из недели', ctxNotPlanned: 'не запланирована', ctxCat: 'Категория', ctxOpen: 'Открыть панель задачи',
+      ctxUnplan: 'Убрать из недели', ctxNotPlanned: 'не запланирована', ctxCat: 'Категория', ctxOpen: 'Открыть панель задачи', ctxTop: 'Наверх', ctxTopTitle: 'Уже первая в колонке',
       ctxDelete: 'Удалить задачу', ctxDelConfirm: 'Нажмите ещё раз, чтобы удалить', ctxBack: '← Назад', ctxDeleted: 'Задача удалена',
       cat_unsorted: 'Несортированное', cat_uni: 'Университет', cat_career: 'Карьера', cat_personal: 'Личное',
       edCats: 'Категории и стандартные лимиты', edCatsHint: 'Категории общие для всех недель. Стандартные лимиты получают все недели, кроме тех, где вы задали свои лимиты на вкладке недели.',
@@ -2125,6 +2125,13 @@
     }
   }
 
+  // The first card of the column in the current order, the same list reorderKanban numbers.
+  function kanbanFirstId(s, w) {
+    var col = weekLoad(w).tasks.filter(function (x) { return statusOf(x) === s; });
+    var list = sortTasks(col, colView('k:' + s).sort);
+    return list.length ? list[0].id : null;
+  }
+
   // Makes the manual order the sort of the kanban column. The column filter stays.
   function useManualOrder(key) {
     var views = state.cfg.colViews = state.cfg.colViews || {};
@@ -2283,6 +2290,12 @@
       items.push(ctxItem('◔', t('ctxStatus'), function () { ctxGo('status'); }, {
         sub: true, disabled: archived, val: statusName(statusOf(task))
       }));
+    }
+    if (e && !archived && state.page === 'kanban' && e.w === state.kWeek) {
+      var st = statusOf(task), first = kanbanFirstId(st, e.w);
+      items.push(ctxItem('⤒', t('ctxTop'), ctxAct(function () {
+        return reorderKanban(task.id, st, e.w, { id: first, after: false });
+      }), { disabled: first === task.id, title: first === task.id ? t('ctxTopTitle') : null }));
     }
     if (e) items.push(ctxItem('▤', t('ctxCat'), function () { ctxGo('cat'); }, { sub: true, val: catName(catById(e.c)) }));
     if (!archived) {
