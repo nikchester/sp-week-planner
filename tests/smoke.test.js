@@ -149,6 +149,16 @@ function drag(w, from, to) {
       assert.deepStrictEqual(titles, ['Несортированное · 1', 'Университет · 2', 'Карьера · 2', 'Личное · 1']);
     });
 
+    check('week lists keep a readable width and scroll horizontally (NIK-602)', () => {
+      // jsdom has no layout, so the stylesheet rule itself is checked.
+      const rule = [...w.document.styleSheets].flatMap((s) => [...s.cssRules])
+        .find((r) => r.selectorText === '.board');
+      assert.ok(rule, '.board rule exists');
+      assert.match(rule.cssText, /grid-auto-columns:\s*minmax\(340px,\s*1fr\)/);
+      assert.match(rule.cssText, /overflow-x:\s*auto/);
+      assert.ok($('weekBoard').classList.contains('board'));
+    });
+
     check('old-format entry lands in Unsorted', () => {
       assert.deepStrictEqual(names(colByTitle($('weekBoard'), 'Несортированное')), ['Оповестить ФНС об открытии зарубежного счёта']);
     });
